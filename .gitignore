@@ -1,0 +1,14 @@
+# قاعدة البيانات بتتبني من init_db.py، فمنرفعهاش
+pharmacy.db
+*.db-journal
+
+# بايثون
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# محررات ونظام
+.vscode/
+.idea/
+.DS_Store
