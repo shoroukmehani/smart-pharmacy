@@ -15,7 +15,7 @@ erDiagram
     Medicine_Batches |o--o{ Alerts : "batch_id"
     Suppliers {
         INTEGER supplier_id PK
-        TEXT name UQ
+        TEXT name UK
         TEXT phone
         TEXT email
         TEXT address
@@ -23,7 +23,7 @@ erDiagram
     }
     Medicines {
         INTEGER medicine_id PK
-        TEXT name UQ
+        TEXT name UK
         TEXT generic_name
         TEXT category
         REAL unit_price
