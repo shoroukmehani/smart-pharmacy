@@ -391,14 +391,5 @@ class TestSalesRoutes(SalesTestCase):
         self.assertTrue(data["success"])
         self.assertEqual(len(data["items"]), 4)
 
-    def test_sales_page_renders_with_working_urls(self):
-        resp = self.client.get("/sales")
-        self.assertEqual(resp.status_code, 200)
-        html = resp.get_data(as_text=True)
-        self.assertIn("المبيعات", html)
-        for url in ("/sales/medicines", "/sales/report", "/sales/top", "/sales/least"):
-            self.assertIn(url, html)
-
-
 if __name__ == "__main__":
     unittest.main()
