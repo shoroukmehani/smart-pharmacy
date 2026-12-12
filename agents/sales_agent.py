@@ -1,25 +1,8 @@
-"""
-Sales Agent - العضو 5
-
-المسؤوليات:
-1. تسجيل البيع والخصم من أقرب تشغيلة انتهاءً (FEFO) داخل transaction واحدة.
-2. منع بيع دواء منتهي أو كمية أكبر من المتاح.
-3. تقارير اليوم والأسبوع والشهر، والأكثر والأقل مبيعًا.
-
-كل الدوال بترجع dictionaries:
-    نجاح: {"success": True, ...}
-    فشل : {"success": False, "error": "<كود>", "message": "<سبب بالعربي>"}
-"""
 from config import get_connection
 
-# عدد الأيام للخلف (شامل النهارده) لكل فترة. الفترات متحركة مش تقويمية.
-# day = النهارده فقط | week = آخر 7 أيام | month = آخر 30 يوم
 PERIOD_DAYS = {"day": 1, "week": 7, "month": 30}
 
 
-# ---------------------------------------------------------------------
-# أدوات داخلية
-# ---------------------------------------------------------------------
 def _fail(error, message, **extra):
     result = {"success": False, "error": error, "message": message}
     result.update(extra)
@@ -27,7 +10,6 @@ def _fail(error, message, **extra):
 
 
 class _SaleError(Exception):
-    """بتترفع جوه الـ transaction عشان نعمل rollback ونرجع الرد."""
 
     def __init__(self, result):
         super().__init__(result["message"])
@@ -35,7 +17,10 @@ class _SaleError(Exception):
 
 
 def _to_int(value):
-    """يقبل int أو نص رقمي ('3'). يرجع None لو القيمة مش عدد صحيح."""
+    """
+    Convert an int or a numeric string to int, otherwise return None.
+    """
+
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
@@ -46,23 +31,27 @@ def _to_int(value):
 
 
 def _normalize_items(items):
-    """يتحقق من الأصناف ويدمج تكرار نفس الدواء. يرجع {medicine_id: quantity}."""
+    """
+    Validate sale items and merge repeated medicines into {medicine_id: quantity}.
+    """
+
     if not isinstance(items, (list, tuple)) or not items:
-        raise _SaleError(_fail("empty_sale", "لازم تحدد دواء واحد على الأقل"))
+        raise _SaleError(_fail("empty_sale", "At least one item is required"))
 
     merged = {}
     for item in items:
         if not isinstance(item, dict):
-            raise _SaleError(_fail("invalid_item", "صيغة الصنف غير صحيحة"))
+            raise _SaleError(_fail("invalid_item", "Invalid item format"))
 
         medicine_id = _to_int(item.get("medicine_id"))
         quantity = _to_int(item.get("quantity"))
 
         if medicine_id is None:
-            raise _SaleError(_fail("invalid_item", "medicine_id غير صحيح"))
+            raise _SaleError(_fail("invalid_item", "Invalid medicine_id"))
         if quantity is None or quantity <= 0:
             raise _SaleError(
-                _fail("invalid_quantity", "الكمية لازم تكون عدد صحيح أكبر من صفر",
+                _fail("invalid_quantity",
+                      "Quantity must be a whole number greater than zero",
                       medicine_id=medicine_id)
             )
         merged[medicine_id] = merged.get(medicine_id, 0) + quantity
@@ -70,7 +59,10 @@ def _normalize_items(items):
 
 
 def _plan_medicine(conn, medicine_id, quantity):
-    """يجهز خطة الخصم FEFO لدواء واحد من غير ما يكتب في القاعدة."""
+    """
+    Build the FEFO deduction plan for one medicine without writing anything.
+    """
+
     med = conn.execute(
         "SELECT medicine_id, name, unit_price, is_active "
         "FROM Medicines WHERE medicine_id = ?",
@@ -79,11 +71,10 @@ def _plan_medicine(conn, medicine_id, quantity):
 
     if med is None or not med["is_active"]:
         raise _SaleError(
-            _fail("medicine_not_found", "الدواء غير موجود أو غير مفعّل",
+            _fail("medicine_not_found", "Medicine not found or inactive",
                   medicine_id=medicine_id)
         )
 
-    # التشغيلات الصالحة بترتيب FEFO (نفس شرط v_medicine_stock)
     batches = conn.execute(
         """
         SELECT batch_id, quantity, expiry_date
@@ -108,16 +99,15 @@ def _plan_medicine(conn, medicine_id, quantity):
         if available == 0 and expired > 0:
             raise _SaleError(
                 _fail("expired_stock",
-                      f"كل المتاح من {med['name']} منتهي الصلاحية ومينفعش يتباع",
+                      f"All available stock of {med['name']} is expired",
                       medicine_id=medicine_id, available=0)
             )
         raise _SaleError(
             _fail("insufficient_stock",
-                  f"الكمية المطلوبة من {med['name']} أكبر من المتاح ({available})",
+                  f"Requested quantity of {med['name']} exceeds available stock ({available})",
                   medicine_id=medicine_id, requested=quantity, available=available)
         )
 
-    # توزيع الكمية على التشغيلات من الأقرب انتهاءً
     allocations = []
     remaining = quantity
     for batch in batches:
@@ -136,17 +126,11 @@ def _plan_medicine(conn, medicine_id, quantity):
     }
 
 
-# ---------------------------------------------------------------------
-# 0) الأدوية المتاحة للبيع (لفورم البيع)
-# ---------------------------------------------------------------------
 def get_sellable_medicines():
     """
-    كل الأدوية المفعّلة مع السعر والكمية المتاحة (من v_medicine_stock).
-    الكمية 0 معناها مينفعش تتباع (نافد أو كله منتهي).
-
-    {"success": True, "items": [{"medicine_id", "name", "unit_price",
-                                 "available_quantity"}]}
+    Get all active medicines with their price and available quantity.
     """
+
     conn = get_connection()
     try:
         rows = conn.execute(
@@ -170,28 +154,19 @@ def get_sellable_medicines():
         conn.close()
 
 
-# ---------------------------------------------------------------------
-# 1) تسجيل البيع
-# ---------------------------------------------------------------------
 def record_sale(items):
     """
-    يسجل عملية بيع كاملة (فاتورة) في transaction واحدة.
+    Record a sale in one transaction, deducting stock from the earliest
+    expiring batches first (FEFO). If any item fails, nothing is saved.
 
     items: [{"medicine_id": 1, "quantity": 2}, ...]
-
-    لو أي صنف فشل (منتهي / كمية أكبر من المتاح / دواء مش موجود)
-    العملية كلها بتتلغى ومفيش أي تغيير بيحصل في القاعدة.
-
-    نجاح:
-        {"success": True, "sale_id": 7, "total_amount": 108.0,
-         "items": [{"medicine_id", "name", "quantity", "unit_price",
-                    "line_total", "batches": [{"batch_id", "quantity"}]}]}
     """
+
     conn = get_connection()
-    conn.isolation_level = None  # إدارة الـ transaction يدويًا
+    conn.isolation_level = None
 
     try:
-        conn.execute("BEGIN IMMEDIATE")  # يقفل الكتابة عشان مفيش بيعتين يتعارضوا
+        conn.execute("BEGIN IMMEDIATE")
         try:
             merged = _normalize_items(items)
             plans = [_plan_medicine(conn, mid, qty) for mid, qty in merged.items()]
@@ -212,7 +187,7 @@ def record_sale(items):
                     if updated.rowcount != 1:
                         raise _SaleError(
                             _fail("stock_changed",
-                                  "المخزون اتغير أثناء البيع، حاول تاني",
+                                  "Stock changed during the sale, please try again",
                                   medicine_id=plan["medicine_id"])
                         )
                     conn.execute(
@@ -227,9 +202,9 @@ def record_sale(items):
         except _SaleError as err:
             conn.execute("ROLLBACK")
             return err.result
-        except Exception as err:  # أي خطأ غير متوقع: نلغي كل حاجة
+        except Exception as err:
             conn.execute("ROLLBACK")
-            return _fail("db_error", f"حصل خطأ في قاعدة البيانات: {err}")
+            return _fail("db_error", f"Database error: {err}")
 
         return {
             "success": True,
@@ -251,31 +226,22 @@ def record_sale(items):
         conn.close()
 
 
-# ---------------------------------------------------------------------
-# 2) التقارير
-# ---------------------------------------------------------------------
 def _period_offset(period):
-    """يرجع '-N day' للاستخدام في date('now', ?) أو None لو الفترة غلط."""
     days = PERIOD_DAYS.get(period)
     return None if days is None else f"-{days - 1} day"
 
 
 def _bad_period(period):
     return _fail("invalid_period",
-                 "الفترة لازم تكون day أو week أو month",
+                 "Period must be day, week or month",
                  period=period)
 
 
 def get_sales_report(period="day"):
     """
-    تقرير المبيعات لفترة (day / week / month).
-
-    {"success": True, "period": "day", "from_date": "...", "to_date": "...",
-     "sales_count": 3, "units_sold": 9, "total_revenue": 340.0,
-     "daily": [{"date": "2026-12-10", "units": 9, "revenue": 340.0}]}
-
-    "daily" جاهزة لرسم Chart.js.
+    Get sales totals and a daily breakdown for day, week or month.
     """
+
     offset = _period_offset(period)
     if offset is None:
         return _bad_period(period)
@@ -288,8 +254,8 @@ def get_sales_report(period="day"):
 
         totals = conn.execute(
             """
-            SELECT COUNT(DISTINCT s.sale_id)                    AS sales_count,
-                   COALESCE(SUM(si.quantity), 0)                AS units_sold,
+            SELECT COUNT(DISTINCT s.sale_id)                     AS sales_count,
+                   COALESCE(SUM(si.quantity), 0)                 AS units_sold,
                    COALESCE(SUM(si.quantity * si.unit_price), 0) AS total_revenue
             FROM Sales s
             LEFT JOIN Sale_Items si ON si.sale_id = s.sale_id
@@ -300,8 +266,8 @@ def get_sales_report(period="day"):
 
         daily_rows = conn.execute(
             """
-            SELECT date(s.sale_date)                       AS day,
-                   COALESCE(SUM(si.quantity), 0)           AS units,
+            SELECT date(s.sale_date)                         AS day,
+                   COALESCE(SUM(si.quantity), 0)             AS units,
                    COALESCE(SUM(si.quantity * si.unit_price), 0) AS revenue
             FROM Sales s
             LEFT JOIN Sale_Items si ON si.sale_id = s.sale_id
@@ -337,11 +303,9 @@ def _ranking(period, limit, descending):
 
     limit = _to_int(limit)
     if limit is None or limit <= 0:
-        return _fail("invalid_limit", "limit لازم يكون عدد صحيح أكبر من صفر")
+        return _fail("invalid_limit", "limit must be a whole number greater than zero")
 
     order = "DESC" if descending else "ASC"
-    # الأكثر مبيعًا: الأدوية اللي اتباعت بس.
-    # الأقل مبيعًا: كل الأدوية المفعّلة، فاللي ما اتباعش (0) بيظهر الأول.
     having = "HAVING units_sold > 0" if descending else ""
 
     conn = get_connection()
@@ -350,7 +314,7 @@ def _ranking(period, limit, descending):
             f"""
             SELECT m.medicine_id,
                    m.name,
-                   COALESCE(SUM(sold.quantity), 0)                  AS units_sold,
+                   COALESCE(SUM(sold.quantity), 0)                   AS units_sold,
                    COALESCE(SUM(sold.quantity * sold.unit_price), 0) AS revenue
             FROM Medicines m
             LEFT JOIN (
@@ -382,10 +346,16 @@ def _ranking(period, limit, descending):
 
 
 def get_top_selling(period="month", limit=5):
-    """الأكثر مبيعًا في الفترة (الأدوية اللي اتباعت بس)، من الأكبر للأصغر."""
+    """
+    Get the best selling medicines in the period (sold medicines only).
+    """
+
     return _ranking(period, limit, descending=True)
 
 
 def get_least_selling(period="month", limit=5):
-    """الأقل مبيعًا في الفترة (يشمل الأدوية اللي ما اتباعتش خالص)."""
+    """
+    Get the least selling medicines in the period (includes unsold ones).
+    """
+
     return _ranking(period, limit, descending=False)
