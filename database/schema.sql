@@ -1,12 +1,12 @@
 -- =====================================================
 -- Smart Pharmacy - schema.sql
--- المسؤول: العضو 1 (قاعدة البيانات والتنسيق)
--- ممنوع تغيير أسماء الجداول أو الحقول من غير إبلاغ الفريق
+-- Owner: Member 1 (database and coordination)
+-- Do NOT change table or column names without telling the team
 -- =====================================================
 
 PRAGMA foreign_keys = ON;
 
--- ترتيب الحذف عكس الاعتماد، عشان الملف يتعاد تشغيله من الصفر
+-- Drop in reverse dependency order, so the file can be re-run from scratch
 DROP VIEW  IF EXISTS v_medicine_stock;
 DROP TABLE IF EXISTS Alerts;
 DROP TABLE IF EXISTS Sale_Items;
@@ -18,7 +18,7 @@ DROP TABLE IF EXISTS Medicines;
 DROP TABLE IF EXISTS Suppliers;
 
 -- -----------------------------------------------------
--- 1) الموردين
+-- 1) Suppliers
 -- -----------------------------------------------------
 CREATE TABLE Suppliers (
     supplier_id  INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,8 +30,8 @@ CREATE TABLE Suppliers (
 );
 
 -- -----------------------------------------------------
--- 2) الأدوية
--- ملحوظة: مفيش عمود كمية هنا. الكمية المتاحة بتتحسب من التشغيلات.
+-- 2) Medicines
+-- Note: there is no quantity column here. Available quantity is calculated from the batches.
 -- -----------------------------------------------------
 CREATE TABLE Medicines (
     medicine_id    INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,9 +50,9 @@ CREATE TABLE Medicines (
 );
 
 -- -----------------------------------------------------
--- 3) طلبات الشراء (قبل التشغيلات لأن التشغيلة ممكن تشاور عليها)
--- status: Draft = مبدئي | Approved = اعتمده الصيدلي
---         Received = اتستلم | Cancelled = ملغي
+-- 3) Purchase orders (before batches, because a batch can reference them)
+-- status: Draft = preliminary | Approved = approved by the pharmacist
+--         Received = received | Cancelled = cancelled
 -- -----------------------------------------------------
 CREATE TABLE Purchase_Orders (
     order_id     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,9 +78,9 @@ CREATE TABLE Purchase_Order_Items (
 );
 
 -- -----------------------------------------------------
--- 4) تشغيلات الأدوية (هنا بتتخزن الكمية الفعلية وتاريخ الانتهاء)
--- quantity = الكمية المتبقية في التشغيلة دي
--- التواريخ بصيغة YYYY-MM-DD
+-- 4) Medicine batches (the actual quantity and expiry date are stored here)
+-- quantity = remaining quantity in this batch
+-- Dates are in YYYY-MM-DD format
 -- -----------------------------------------------------
 CREATE TABLE Medicine_Batches (
     batch_id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -95,12 +95,12 @@ CREATE TABLE Medicine_Batches (
     FOREIGN KEY (order_id)    REFERENCES Purchase_Orders(order_id) ON DELETE SET NULL
 );
 
--- مهم لـ FEFO: أقرب انتهاء الأول
+-- Important for FEFO: earliest expiry first
 CREATE INDEX idx_batches_medicine_expiry
     ON Medicine_Batches (medicine_id, expiry_date);
 
 -- -----------------------------------------------------
--- 5) المبيعات
+-- 5) Sales
 -- -----------------------------------------------------
 CREATE TABLE Sales (
     sale_id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -110,8 +110,8 @@ CREATE TABLE Sales (
 
 CREATE INDEX idx_sales_date ON Sales (sale_date);
 
--- كل سطر مربوط بالتشغيلة اللي اتخصم منها (batch_id)
--- لو البيع اتقسم على أكتر من تشغيلة (FEFO) يتسجل سطر لكل تشغيلة
+-- Each row is linked to the batch it was deducted from (batch_id)
+-- If a sale is split across more than one batch (FEFO), one row is recorded per batch
 CREATE TABLE Sale_Items (
     sale_item_id  INTEGER PRIMARY KEY AUTOINCREMENT,
     sale_id       INTEGER NOT NULL,
@@ -127,9 +127,9 @@ CREATE TABLE Sale_Items (
 CREATE INDEX idx_sale_items_medicine ON Sale_Items (medicine_id);
 
 -- -----------------------------------------------------
--- 6) التنبيهات
+-- 6) Alerts
 -- alert_type: Low_Stock | Out_of_Stock | Expiry_Near | Expired | Reorder
--- level:      Warning (تحذير) | Danger (خطر)
+-- level:      Warning | Danger
 -- status:     Open | Closed
 -- -----------------------------------------------------
 CREATE TABLE Alerts (
@@ -148,7 +148,7 @@ CREATE TABLE Alerts (
     FOREIGN KEY (batch_id)    REFERENCES Medicine_Batches(batch_id) ON DELETE CASCADE
 );
 
--- منع التكرار: تنبيه مفتوح واحد بس لنفس (الدواء + التشغيلة + النوع)
+-- Prevent duplicates: only one open alert per (medicine + batch + type)
 CREATE UNIQUE INDEX uq_alerts_open
     ON Alerts (medicine_id, IFNULL(batch_id, 0), alert_type)
     WHERE status = 'Open';
@@ -156,8 +156,8 @@ CREATE UNIQUE INDEX uq_alerts_open
 CREATE INDEX idx_alerts_status ON Alerts (status);
 
 -- -----------------------------------------------------
--- View مساعد: الكمية المتاحة لكل دواء (محسوبة، مش مخزنة)
--- = مجموع كميات التشغيلات اللي لسه ما انتهتش
+-- Helper view: available quantity per medicine (calculated, not stored)
+-- = sum of quantities of batches that have not expired yet
 -- -----------------------------------------------------
 CREATE VIEW v_medicine_stock AS
 SELECT
