@@ -1,4 +1,4 @@
-"""يبني قاعدة البيانات من الصفر بأمر واحد:  python init_db.py"""
+"""Builds the database from scratch with one command:  python init_db.py"""
 import os
 import sqlite3
 
@@ -12,21 +12,21 @@ def run_script(conn, path):
 
 def main():
     if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)                  # نبدأ نضيف كل مرة
+        os.remove(DB_PATH)                  # start fresh every time
 
     conn = sqlite3.connect(DB_PATH)
     run_script(conn, SCHEMA_PATH)
-    print("تم إنشاء الجداول")
+    print("Tables created")
 
     if os.path.exists(SEED_PATH):
         run_script(conn, SEED_PATH)
-        print("تم تحميل البيانات التجريبية")
+        print("Sample data loaded")
     else:
-        print("seed_data.sql مش موجود لسه، القاعدة فاضية")
+        print("seed_data.sql not found yet, the database is empty")
 
     conn.commit()
     conn.close()
-    print("القاعدة جاهزة:", DB_PATH)
+    print("Database ready:", DB_PATH)
 
 
 if __name__ == "__main__":
