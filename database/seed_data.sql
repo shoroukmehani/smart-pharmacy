@@ -1,7 +1,7 @@
 -- =====================================================
--- Smart Pharmacy - seed_data.sql  (بيانات تجريبية)
--- التواريخ نسبية لتاريخ النهارده، فالسيناريوهات تفضل صح في أي يوم.
--- الملف ممكن يتشغل أكتر من مرة (بيفضّي الجداول الأول).
+-- Smart Pharmacy - seed_data.sql  (sample data)
+-- Dates are relative to today's date, so the scenarios stay valid on any day.
+-- This file can be run more than once (it empties the tables first).
 -- =====================================================
 
 PRAGMA foreign_keys = ON;
@@ -16,35 +16,35 @@ DELETE FROM Medicines;
 DELETE FROM Suppliers;
 DELETE FROM sqlite_sequence;
 
--- الموردين
+-- Suppliers
 INSERT INTO Suppliers (supplier_id, name, phone, email, address) VALUES
-(1, 'شركة النيل للأدوية',      '0100000001', 'nile@example.com',   'القاهرة'),
-(2, 'المتحدة للتوزيع',         '0100000002', 'united@example.com', 'أسيوط'),
-(3, 'الأمل للمستلزمات الطبية', '0100000003', 'amal@example.com',   'المنيا');
+(1, 'Nile Pharma Company',      '0100000001', 'nile@example.com',   'Cairo'),
+(2, 'United Distribution',       '0100000002', 'united@example.com', 'Assiut'),
+(3, 'Al Amal Medical Supplies',  '0100000003', 'amal@example.com',   'Minya');
 
--- الأدوية
--- المادة الفعالة وسعر البيع (سعر العبوة) من موقع هيئة الدواء المصرية،
--- تمت المراجعة بتاريخ 2026-12-10 (eservices.edaegypt.gov.eg)، والصور في فولدر sources.
--- العبوات: Panadol Extra 24 قرص | Brufen 15 قرص | Augmentin 14 قرص | Voltaren 10 أقراص
---          Ventolin بخاخة 200 جرعة | Congestal 10 أقراص | Nexium 7 أقراص
--- الكميات والتواريخ والمبيعات وسعر الشراء والموردين بيانات محاكاة.
+-- Medicines
+-- Active ingredient and selling price (pack price) are from the Egyptian Drug Authority website,
+-- reviewed on 2026-12-10 (eservices.edaegypt.gov.eg).
+-- Pack sizes: Panadol Extra 24 tablets | Brufen 15 tablets | Augmentin 14 tablets | Voltaren 10 tablets
+--             Ventolin inhaler 200 doses | Congestal 10 tablets | Nexium 7 tablets
+-- Quantities, dates, sales, purchase prices and suppliers are simulated data.
 INSERT INTO Medicines
 (medicine_id, name, generic_name, category, unit_price, stock_minimum, stock_target, supplier_id) VALUES
-(1, 'Panadol Extra',    'Paracetamol 500 mg + Caffeine 65 mg', 'مسكن', 54, 10, 100, 1),
-(2, 'Brufen 400',       'Ibuprofen 400 mg', 'مسكن', 38,  5,  20, 1),
-(3, 'Augmentin 1g',     'Amoxicillin 875 mg + Clavulanic Acid 125 mg', 'مضاد حيوي', 210,  5,  10, 2),
-(4, 'Voltaren 50',      'Diclofenac Sodium 50 mg', 'مسكن', 24,  5,  30, 2),
-(5, 'Ventolin Inhaler', 'Salbutamol', 'جهاز تنفسي', 109,  5,  25, 3),
-(6, 'Congestal',        'Chlorpheniramine Maleate 4 mg + Paracetamol 650 mg + Pseudoephedrine HCl 60 mg', 'برد وأنفلونزا', 25, 10, 60, 3),
-(7, 'Nexium 40',        'Esomeprazole 40 mg', 'معدة', 122,  5,  20, 3);
+(1, 'Panadol Extra',    'Paracetamol 500 mg + Caffeine 65 mg', 'Painkiller', 54, 10, 100, 1),
+(2, 'Brufen 400',       'Ibuprofen 400 mg', 'Painkiller', 38,  5,  20, 1),
+(3, 'Augmentin 1g',     'Amoxicillin 875 mg + Clavulanic Acid 125 mg', 'Antibiotic', 210,  5,  10, 2),
+(4, 'Voltaren 50',      'Diclofenac Sodium 50 mg', 'Painkiller', 24,  5,  30, 2),
+(5, 'Ventolin Inhaler', 'Salbutamol', 'Respiratory', 109,  5,  25, 3),
+(6, 'Congestal',        'Chlorpheniramine Maleate 4 mg + Paracetamol 650 mg + Pseudoephedrine HCl 60 mg', 'Cold & Flu', 25, 10, 60, 3),
+(7, 'Nexium 40',        'Esomeprazole 40 mg', 'Gastrointestinal', 122,  5,  20, 3);
 
--- طلبات شراء بحالات مختلفة
+-- Purchase orders in different statuses
 INSERT INTO Purchase_Orders (order_id, supplier_id, status, notes, created_at, approved_at, received_at) VALUES
-(1, 1, 'Received',  'توريد Panadol Extra',          datetime('now', '-14 day'), datetime('now', '-13 day'), datetime('now', '-10 day')),
-(2, 3, 'Received',  'توريد Nexium 40',              datetime('now', '-19 day'), datetime('now', '-18 day'), datetime('now', '-15 day')),
-(3, 1, 'Approved',  'طلب Brufen (ناقص عن الحد الأدنى)', datetime('now', '-2 day'),  datetime('now', '-1 day'),  NULL),
-(4, 2, 'Draft',     'مقترح: Augmentin وVoltaren',   datetime('now', '-1 hour'), NULL, NULL),
-(5, 3, 'Cancelled', 'اتلغى لأن المورد مش عنده الكمية', datetime('now', '-8 day'), NULL, NULL);
+(1, 1, 'Received',  'Supply of Panadol Extra',          datetime('now', '-14 day'), datetime('now', '-13 day'), datetime('now', '-10 day')),
+(2, 3, 'Received',  'Supply of Nexium 40',              datetime('now', '-19 day'), datetime('now', '-18 day'), datetime('now', '-15 day')),
+(3, 1, 'Approved',  'Brufen order (below minimum stock)', datetime('now', '-2 day'),  datetime('now', '-1 day'),  NULL),
+(4, 2, 'Draft',     'Suggested: Augmentin and Voltaren', datetime('now', '-1 hour'), NULL, NULL),
+(5, 3, 'Cancelled', 'Cancelled: supplier does not have the quantity', datetime('now', '-8 day'), NULL, NULL);
 
 INSERT INTO Purchase_Order_Items (order_id, medicine_id, quantity) VALUES
 (1, 1, 30),
@@ -54,7 +54,7 @@ INSERT INTO Purchase_Order_Items (order_id, medicine_id, quantity) VALUES
 (4, 4, 20),
 (5, 6, 40);
 
--- التشغيلات (quantity = المتبقي)
+-- Batches (quantity = remaining)
 INSERT INTO Medicine_Batches
 (batch_id, medicine_id, batch_number, quantity, expiry_date, received_date, purchase_price, order_id) VALUES
 (1, 1, 'P101',  50, date('now', '+20 day'),  date('now', '-60 day'),   43, NULL),
@@ -66,7 +66,7 @@ INSERT INTO Medicine_Batches
 (7, 6, 'CO601', 60, date('now', '+25 day'),  date('now', '-90 day'),   20, NULL),
 (8, 7, 'NE701', 25, date('now', '+500 day'), date('now', '-15 day'),   98, 2);
 
--- مبيعات سابقة (لتقارير اليوم / الأسبوع / الشهر)
+-- Previous sales (for today / week / month reports)
 INSERT INTO Sales (sale_id, sale_date, total_amount) VALUES
 (1, datetime('now', '-1 day'),  217),
 (2, datetime('now', '-3 day'),  239),
@@ -82,8 +82,8 @@ INSERT INTO Sale_Items (sale_id, medicine_id, batch_id, quantity, unit_price) VA
 (3, 7, 8,  1, 122),
 (4, 3, 4,  2, 210);
 
--- مبيعات إضافية (36 فاتورة موزعة على آخر 30 يوم) لتقارير اليوم / الأسبوع / الشهر
--- كل بيع من تشغيلة كانت مستلمة وغير منتهية وقت الفاتورة.
+-- Additional sales (36 invoices spread over the last 30 days) for today / week / month reports
+-- Every sale is from a batch that was received and not expired at the invoice time.
 INSERT INTO Sales (sale_id, sale_date, total_amount) VALUES
 (5, datetime(date('now', '-30 day') || ' 15:05:00'), 63),
 (6, datetime(date('now', '-30 day') || ' 08:41:00'), 235),
