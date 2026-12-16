@@ -1,0 +1,1418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Pharmacy AI</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #f5f2ef;
+    --surface: #fffdfb;
+    --sidebar: #39343b;
+    --primary: #88758d;
+    --primary-light: #eee8f0;
+    --text: #39343b;
+    --muted: #928a88;
+    --border: #e9e2dd;
+    --red: #bd7777;
+    --red-light: #f8eded;
+    --amber: #b89565;
+    --green: #718b79;
+    --green-light: #edf3ee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+button, input, select { font: inherit; }
+
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 245px;
+    background: var(--sidebar);
+    color: white;
+    padding: 28px 17px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 30px;
+    border-bottom: 1px solid #ffffff20;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    background: #88758d;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.brand h2 { font-size: 17px; margin: 0; }
+.brand small { color: #c8bdc9; font-size: 11px; }
+
+.nav-label {
+    color: #a99eaa;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin: 28px 12px 12px;
+}
+
+.nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #d7d0d8;
+    text-decoration: none;
+    padding: 12px;
+    margin: 4px 0;
+    border-radius: 9px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.nav a:hover, .nav a.active {
+    background: #574b5b;
+    color: white;
+}
+
+.nav-icon { width: 20px; text-align: center; }
+
+.sidebar-bottom {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
+    right: 25px;
+    color: #bcb2bd;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 30px 36px 50px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar h1 { font-size: 25px; margin: 0 0 5px; }
+.topbar p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.top-right { display: flex; align-items: center; gap: 12px; }
+
+.online {
+    background: var(--green-light);
+    color: var(--green);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.section { display: none; }
+.section.active { display: block; }
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 19px;
+}
+
+.section-heading h2 { font-size: 19px; margin: 0 0 5px; }
+.section-heading p { color: var(--muted); font-size: 12px; margin: 0; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card, .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.stat-card .stat-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.stat-value { font-size: 27px; font-weight: 800; margin: 14px 0 4px; }
+.stat-note { font-size: 11px; color: var(--muted); }
+
+.panel { margin-bottom: 20px; }
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.panel-header h3 { margin: 0; font-size: 15px; }
+.panel-header span { font-size: 11px; color: var(--muted); }
+
+.agent-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 13px;
+}
+
+.agent-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 17px 13px;
+    min-height: 125px;
+}
+
+.agent-symbol {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.agent-card h4 { margin: 0 0 6px; font-size: 12px; }
+.agent-card p { margin: 0; color: var(--muted); font-size: 10px; }
+
+.grid-two {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 18px;
+}
+
+.btn {
+    border: 0;
+    background: var(--primary);
+    color: white;
+    border-radius: 9px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.btn:hover { opacity: .88; }
+.btn.small { padding: 7px 10px; font-size: 10px; margin: 2px 0; }
+.btn.secondary { background: var(--primary-light); color: #725f78; }
+.btn.danger { background: var(--red-light); color: var(--red); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+
+.field label { color: var(--muted); font-size: 11px; }
+
+.field input, .field select {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 8px;
+    padding: 11px;
+    outline: none;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.field input:focus, .field select:focus { border-color: var(--primary); }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+th {
+    color: var(--muted);
+    font-weight: 600;
+    background: #faf8f6;
+}
+
+th, td {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+td { color: #514a50; }
+tr:last-child td { border-bottom: 0; }
+
+.pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    background: var(--green-light);
+    color: var(--green);
+}
+
+.pill.warning { background: #f7f0e5; color: var(--amber); }
+.pill.danger { background: var(--red-light); color: var(--red); }
+
+.message {
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    margin: 12px 0;
+    display: none;
+}
+
+.message.success { display: block; background: var(--green-light); color: var(--green); }
+.message.error { display: block; background: var(--red-light); color: var(--red); }
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px;
+    font-size: 12px;
+}
+
+pre {
+    background: #f7f4f2;
+    border-radius: 9px;
+    padding: 14px;
+    overflow: auto;
+    font-size: 11px;
+    line-height: 1.6;
+    max-height: 320px;
+}
+
+.sale-total {
+    background: var(--primary-light);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 14px 0;
+}
+
+.sale-total small { color: #77647e; font-size: 11px; }
+.sale-total strong { display: block; font-size: 25px; margin-top: 6px; }
+
+@media(max-width: 1050px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .agent-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media(max-width: 750px) {
+    .sidebar { width: 65px; padding: 18px 8px; }
+    .brand { padding: 0 3px 20px; }
+    .brand h2, .brand small, .nav a span:not(.nav-icon),
+    .nav-label, .sidebar-bottom { display: none; }
+    .nav a { justify-content: center; padding: 13px 5px; }
+    .main { margin-left: 65px; width: calc(100% - 65px); padding: 20px 13px; }
+    .grid-two { grid-template-columns: 1fr; }
+    .agent-grid { grid-template-columns: repeat(2, 1fr); }
+    .topbar h1 { font-size: 19px; }
+}
+
+.agent-state {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: var(--surface-soft, #eee8f0);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+.agent-state.is-active {
+    background: #e7efe9;
+    color: #55735f;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">✚</div>
+        <div>
+            <h2>Smart Pharmacy</h2>
+            <small>AI Management System</small>
+        </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="nav">
+        <a class="active" href="#dashboard" data-section="dashboard"><span class="nav-icon">▦</span><span>Dashboard</span></a>
+        <a href="#agents" data-section="agents"><span class="nav-icon">◈</span><span>AI Agents</span></a>
+        <a href="#medicines" data-section="medicines"><span class="nav-icon">▤</span><span>Medicines</span></a>
+        <a href="#inventory" data-section="inventory"><span class="nav-icon">▣</span><span>Inventory</span></a>
+        <a href="#expiry" data-section="expiry"><span class="nav-icon">◷</span><span>Expiry Tracking</span></a>
+        <a href="#sales" data-section="sales"><span class="nav-icon">＄</span><span>Sales & Invoices</span></a>
+        <a href="#orders" data-section="orders"><span class="nav-icon">🛒</span><span>Orders</span></a>
+        <a href="#alerts" data-section="alerts"><span class="nav-icon">♧</span><span>Alerts</span></a>
+        <a href="#activity" data-section="activity"><span class="nav-icon">↗</span><span>Agent Activity</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        Smart Pharmacy AI<br>
+        Multi-Agent System
+    </div>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <p>Pharmacy management and intelligent monitoring</p>
+        </div>
+        <div class="top-right">
+            <span class="online">● System Ready</span>
+        </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section active">
+        <div class="section-heading">
+            <div>
+                <h2>Overview</h2>
+                <p>Live summary from your pharmacy database</p>
+            </div>
+            <button class="btn" onclick="runAgents()">↻ Run Diagnostic Scan</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-top"><span>Total Medicines</span><span class="stat-icon">▤</span></div>
+                <div class="stat-value" id="totalMedicines">—</div>
+                <div class="stat-note">Registered medicines</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><span>Available Units</span><span class="stat-icon">▣</span></div>
+                <div class="stat-value" id="totalStock">—</div>
+                <div class="stat-note">Current available stock</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><span>Expiry Warnings</span><span class="stat-icon">◷</span></div>
+                <div class="stat-value" id="expiryCount">—</div>
+                <div class="stat-note">Reported by Expiry Agent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><span>Open Alerts</span><span class="stat-icon">♧</span></div>
+                <div class="stat-value" id="alertCount">—</div>
+                <div class="stat-note">Current system alerts</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Multi-Agent System</h3>
+                <span>Connected pharmacy agents</span>
+            </div>
+            <div class="agent-grid">
+                <div class="agent-card"><div class="agent-symbol">▣</div><h4>Inventory Agent</h4><p>Stock monitoring</p><small class="agent-state" data-agent-state="Inventory Agent">Checking…</small></div>
+                <div class="agent-card"><div class="agent-symbol">◷</div><h4>Expiry Agent</h4><p>Expiry tracking</p><small class="agent-state" data-agent-state="Expiry Agent">Checking…</small></div>
+                <div class="agent-card"><div class="agent-symbol">♧</div><h4>Alert Agent</h4><p>Smart notifications</p><small class="agent-state" data-agent-state="Alert Agent">Checking…</small></div>
+                <div class="agent-card"><div class="agent-symbol">🛒</div><h4>Orders Agent</h4><p>Reorder suggestions</p><small class="agent-state" data-agent-state="Orders Agent">Checking…</small></div>
+                <div class="agent-card"><div class="agent-symbol">＄</div><h4>Sales Agent</h4><p>Sales processing</p><small class="agent-state" data-agent-state="Sales Agent">Waiting for sale</small></div>
+            </div>
+        </div>
+
+        <div class="grid-two">
+            <div class="panel">
+                <div class="panel-header"><h3>Recent Medicines</h3><span>Database</span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Medicine</th><th>Category</th><th>Stock</th></tr></thead>
+                        <tbody id="recentMedicines"><tr><td colspan="3" class="empty">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h3>System Activity</h3><span>Latest run</span></div>
+                <div id="dashboardActivity" class="empty">Run the agents to see activity.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENTS -->
+    <section id="agents" class="section">
+        <div class="section-heading">
+            <div><h2>AI Agents</h2><p>Run the agents and review their results</p></div>
+            <button class="btn" onclick="runAgents()">↻ Run Diagnostic Scan</button>
+        </div>
+        <div class="agent-grid" style="margin-bottom:20px">
+            <div class="agent-card"><div class="agent-symbol">▣</div><h4>Inventory Agent</h4><p>Checks medicine stock</p></div>
+            <div class="agent-card"><div class="agent-symbol">◷</div><h4>Expiry Agent</h4><p>Checks expired and near-expiry batches</p></div>
+            <div class="agent-card"><div class="agent-symbol">♧</div><h4>Alert Agent</h4><p>Creates pharmacy alerts</p></div>
+            <div class="agent-card"><div class="agent-symbol">🛒</div><h4>Orders Agent</h4><p>Suggests purchase orders</p></div>
+            <div class="agent-card"><div class="agent-symbol">＄</div><h4>Sales Agent</h4><p>Processes sales and stock deduction</p></div>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h3>Agent Results</h3><span>Latest response from backend</span></div>
+            <pre id="agentResults">No agent run yet.</pre>
+        </div>
+    </section>
+
+    <!-- MEDICINES -->
+    <section id="medicines" class="section">
+        <div class="section-heading">
+            <div><h2>Medicines</h2><p>Add medicines and receive new stock</p></div>
+            <button class="btn secondary" onclick="loadMedicines()">↻ Refresh</button>
+        </div>
+
+        <div class="grid-two">
+            <div class="panel">
+                <div class="panel-header"><h3>Add New Medicine</h3></div>
+                <form id="medicineForm">
+                    <div class="form-grid">
+                        <div class="field full"><label>Medicine Name *</label><input name="name" required placeholder="e.g. Paracetamol"></div>
+                        <div class="field"><label>Generic Name</label><input name="generic_name"></div>
+                        <div class="field"><label>Category</label><input name="category" placeholder="Pain Relief"></div>
+                        <div class="field"><label>Unit Price</label><input name="unit_price" type="number" min="0" step="0.01" value="0"></div>
+                        <div class="field"><label>Minimum Stock</label><input name="stock_minimum" type="number" min="0" value="5"></div>
+                        <div class="field"><label>Target Stock</label><input name="stock_target" type="number" min="0" value="10"></div>
+                        <div class="field"><label>Initial Quantity</label><input name="initial_quantity" type="number" min="0" value="0"></div>
+                        <div class="field"><label>Expiry Date (for initial stock)</label><input name="expiry_date" type="date"></div>
+                        <div class="field"><label>Batch Number</label><input name="batch_number"></div>
+                        <div class="field full"><button class="btn" type="submit">Add Medicine</button></div>
+                    </div>
+                    <div id="medicineMessage" class="message"></div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header"><h3>Medicine Information</h3></div>
+                <p style="font-size:12px;color:var(--muted);line-height:1.8">
+                    Add the medicine details first. If you enter an initial quantity, the system will also register a stock batch with its expiry date.
+                    <br><br>
+                    Stock quantities are stored in medicine batches, and available stock is calculated from the database.
+                </p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h3>Medicine List</h3><span id="medicineListCount">Live database</span></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Name</th><th>Generic Name</th><th>Category</th><th>Price</th><th>Available Stock</th></tr></thead>
+                    <tbody id="medicineTable"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="inventory" class="section">
+        <div class="section-heading">
+            <div><h2>Inventory</h2><p>Current quantities and stock levels</p></div>
+            <button class="btn secondary" onclick="loadMedicines()">↻ Refresh</button>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h3>Stock Overview</h3><span>Calculated from available batches</span></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Medicine</th><th>Available Quantity</th><th>Minimum Stock</th><th>Stock Status</th></tr></thead>
+                    <tbody id="inventoryTable"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPIRY -->
+    <section id="expiry" class="section">
+        <div class="section-heading">
+            <div><h2>Expiry Tracking</h2><p>Medicines reported by the Expiry Agent</p></div>
+            <button class="btn" onclick="runAgents()">Run Expiry Check</button>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h3>Expiry Results</h3></div>
+            <div id="expiryResults" class="empty">Run the agents to load expiry information.</div>
+        </div>
+    </section>
+
+    <!-- SALES -->
+    <section id="sales" class="section">
+        <div class="section-heading">
+            <div><h2>Sales & Invoices</h2><p>Record sales and automatically update medicine stock</p></div>
+            <button class="btn secondary" onclick="loadSales()">↻ Refresh Sales</button>
+        </div>
+
+        <div class="grid-two">
+            <div class="panel">
+                <div class="panel-header"><h3>Create New Sale</h3><span>Sales Agent</span></div>
+                <form id="saleForm">
+                    <div class="field">
+                        <label>Select Medicine</label>
+                        <select id="saleMedicine" required>
+                            <option value="">Loading medicines...</option>
+                        </select>
+                    </div>
+                    <div class="form-grid" style="margin-top:13px">
+                        <div class="field">
+                            <label>Available Quantity</label>
+                            <input id="saleAvailable" readonly placeholder="—">
+                        </div>
+                        <div class="field">
+                            <label>Unit Price</label>
+                            <input id="salePrice" readonly placeholder="—">
+                        </div>
+                        <div class="field full">
+                            <label>Quantity to Sell</label>
+                            <input id="saleQuantity" type="number" min="1" step="1" value="1" required>
+                        </div>
+                    </div>
+                    <div class="sale-total">
+                        <small>Invoice Total</small>
+                        <strong id="saleTotal">0.00</strong>
+                    </div>
+                    <button class="btn" type="submit" style="width:100%">Complete Sale</button>
+                    <div id="saleMessage" class="message"></div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header"><h3>Sales Report</h3><span>From database</span></div>
+                <div class="field">
+                    <label>Report Period</label>
+                    <select id="reportPeriod">
+                        <option value="day">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:17px">
+                    <div class="stat-card">
+                        <div class="stat-note">Number of Sales</div>
+                        <div class="stat-value" id="reportSales">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-note">Units Sold</div>
+                        <div class="stat-value" id="reportUnits">0</div>
+                    </div>
+                </div>
+                <div class="sale-total">
+                    <small>Total Revenue</small>
+                    <strong id="reportRevenue">0.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h3>Available Medicines for Sale</h3></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Medicine</th><th>Unit Price</th><th>Available Quantity</th></tr></thead>
+                    <tbody id="salesMedicineTable"><tr><td colspan="3" class="empty">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="section">
+        <div class="section-heading">
+            <div><h2>Purchase Orders</h2><p>Create, review and manage draft purchase orders</p></div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+                <button class="btn secondary" type="button" onclick="loadOrders()">↻ Refresh</button>
+                <button class="btn" type="button" onclick="loadOrderSuggestions()">Check Suggestions</button>
+            </div>
+        </div>
+
+        <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px">
+            <div class="stat-card"><div class="stat-top"><span>Total Orders</span><span class="stat-icon">▤</span></div><div class="stat-value" id="ordersTotal">0</div><div class="stat-note">Saved in database</div></div>
+            <div class="stat-card"><div class="stat-top"><span>Draft Orders</span><span class="stat-icon">✎</span></div><div class="stat-value" id="ordersDraft">0</div><div class="stat-note">Waiting for approval</div></div>
+            <div class="stat-card"><div class="stat-top"><span>Approved</span><span class="stat-icon">✓</span></div><div class="stat-value" id="ordersApproved">0</div><div class="stat-note">Approved orders</div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:18px">
+            <div class="panel-header"><h3>Create Draft Order</h3><span>Manual purchase order</span></div>
+            <form id="draftOrderForm" class="form-grid" style="padding:18px">
+                <div class="field"><label for="draftSupplier">Supplier</label><select id="draftSupplier"><option value="">No supplier selected</option></select></div>
+                <div class="field"><label for="draftMedicine">Medicine *</label><select id="draftMedicine" required><option value="">Loading medicines...</option></select></div>
+                <div class="field"><label for="draftQuantity">Quantity *</label><input id="draftQuantity" type="number" min="1" step="1" value="1" required></div>
+                <div class="field full"><label for="draftNotes">Notes</label><input id="draftNotes" type="text" maxlength="250" placeholder="Optional notes for this order"></div>
+                <div class="field full"><button class="btn" type="submit">＋ Create Draft Order</button><div id="draftOrderMessage" class="message"></div></div>
+            </form>
+        </div>
+
+        <div class="panel" style="margin-bottom:18px">
+            <div class="panel-header"><h3>Orders Agent Suggestions</h3><button class="btn secondary" type="button" onclick="createDraftOrdersFromSuggestions()">Create Draft Orders from Suggestions</button></div>
+            <div id="ordersSuggestions" class="empty">Loading suggestions...</div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h3>Saved Purchase Orders</h3><span>Orders remain here after refresh</span></div>
+            <div id="ordersList" class="empty">Loading saved orders...</div>
+        </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section id="alerts" class="section">
+        <div class="section-heading">
+            <div><h2>Alerts</h2><p>Notifications generated by the Alert Agent</p></div>
+            <button class="btn" onclick="loadAlerts()">Refresh Alerts</button>
+        </div>
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Pharmacy Alerts</h3>
+                <span>Open and closed alert records</span>
+            </div>
+            <div id="alertsResults" class="empty">Loading alerts...</div>
+        </div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section id="activity" class="section">
+        <div class="section-heading">
+            <div><h2>Agent Activity</h2><p>Latest actions performed by the agents</p></div>
+            <button class="btn secondary" onclick="runAgents()">↻ Run Again</button>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h3>Activity Log</h3></div>
+            <div id="activityResults" class="empty">No activity recorded yet.</div>
+        </div>
+    </section>
+
+</main>
+</div>
+
+<script>
+let medicines = [];
+let sellableMedicines = [];
+let lastAgentResult = null;
+
+const money = value => Number(value || 0).toFixed(2);
+
+function showMessage(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'message ' + type;
+}
+
+async function request(url, options = {}) {
+    const response = await fetch(url, options);
+    let data = {};
+    try { data = await response.json(); } catch (e) {}
+    if (!response.ok) {
+        throw new Error(data.message || data.error || `Request failed (${response.status})`);
+    }
+    return data;
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[char]);
+}
+
+/* Navigation */
+document.querySelectorAll('.nav a').forEach(link => {
+    link.addEventListener('click', event => {
+        event.preventDefault();
+        const target = link.dataset.section;
+
+        document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+        link.classList.add('active');
+        document.getElementById(target).classList.add('active');
+
+        document.getElementById('pageTitle').textContent = link.innerText.trim();
+
+        if (target === 'sales') loadSales();
+        if (target === 'orders') loadOrders();
+        if (target === 'alerts') loadAlerts();
+        if (target === 'medicines' || target === 'inventory' || target === 'dashboard') loadMedicines();
+    });
+});
+
+/* Medicines */
+function getMedicineId(m) {
+    return m.medicine_id ?? m.id ?? '';
+}
+
+function getMedicineName(m) {
+    return m.name ?? m.medicine_name ?? 'Unknown';
+}
+
+function getStock(m) {
+    return Number(m.available_quantity ?? m.available_stock ?? m.quantity ?? m.stock ?? 0);
+}
+
+function renderMedicines() {
+    const rows = medicines.map(m => `
+        <tr>
+            <td>${escapeHTML(getMedicineId(m))}</td>
+            <td><strong>${escapeHTML(getMedicineName(m))}</strong></td>
+            <td>${escapeHTML(m.generic_name || '—')}</td>
+            <td>${escapeHTML(m.category || '—')}</td>
+            <td>${money(m.unit_price)}</td>
+            <td>${getStock(m)}</td>
+        </tr>`).join('');
+
+    document.getElementById('medicineTable').innerHTML =
+        rows || '<tr><td colspan="6" class="empty">No medicines found.</td></tr>';
+
+    document.getElementById('medicineListCount').textContent = `${medicines.length} medicines`;
+
+    document.getElementById('recentMedicines').innerHTML =
+        medicines.slice(0, 5).map(m => `
+            <tr>
+                <td>${escapeHTML(getMedicineName(m))}</td>
+                <td>${escapeHTML(m.category || '—')}</td>
+                <td>${getStock(m)}</td>
+            </tr>`).join('') || '<tr><td colspan="3" class="empty">No medicines found.</td></tr>';
+
+    document.getElementById('inventoryTable').innerHTML =
+        medicines.map(m => {
+            const stock = getStock(m);
+            const minimum = Number(m.stock_minimum ?? m.minimum_stock ?? 0);
+            const low = stock <= minimum;
+            return `<tr>
+                <td>${escapeHTML(getMedicineName(m))}</td>
+                <td>${stock}</td>
+                <td>${minimum}</td>
+                <td><span class="pill ${low ? 'warning' : ''}">${low ? 'Low Stock' : 'Available'}</span></td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="4" class="empty">No inventory data.</td></tr>';
+
+    document.getElementById('totalMedicines').textContent = medicines.length;
+    document.getElementById('totalStock').textContent =
+        medicines.reduce((sum, m) => sum + getStock(m), 0);
+}
+
+async function loadMedicines() {
+    try {
+        const data = await request('/medicines?format=json');
+        medicines = Array.isArray(data) ? data : (data.medicines || data.items || []);
+        renderMedicines();
+    } catch (error) {
+        console.error(error);
+        document.getElementById('medicineTable').innerHTML =
+            `<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
+    }
+}
+
+document.getElementById('medicineForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.target;
+    const values = Object.fromEntries(new FormData(form).entries());
+
+    const initialQuantity = Number(values.initial_quantity || 0);
+    const expiryDate = values.expiry_date;
+    const payload = {
+        name: values.name,
+        generic_name: values.generic_name,
+        category: values.category,
+        unit_price: Number(values.unit_price || 0),
+        stock_minimum: Number(values.stock_minimum || 0),
+        stock_target: Number(values.stock_target || 0)
+    };
+
+    try {
+        const result = await request('/medicines', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(payload)
+        });
+
+        const medicineId = result.medicine_id ?? result.id ?? result.medicine?.medicine_id;
+
+        if (initialQuantity > 0) {
+            if (!expiryDate) throw new Error('Enter an expiry date for the initial stock.');
+            if (!medicineId) throw new Error('Medicine was added, but its ID was not returned. Add stock separately.');
+
+            await request(`/medicines/${medicineId}/receive`, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    quantity: initialQuantity,
+                    expiry_date: expiryDate,
+                    batch_number: values.batch_number || ''
+                })
+            });
+        }
+
+        showMessage('medicineMessage', 'Medicine added successfully.', 'success');
+        form.reset();
+        await loadMedicines();
+        await loadSales();
+    } catch (error) {
+        showMessage('medicineMessage', error.message, 'error');
+    }
+});
+
+/* Sales */
+function updateSaleDetails() {
+    const id = document.getElementById('saleMedicine').value;
+    const medicine = sellableMedicines.find(m => String(m.medicine_id) === String(id));
+
+    const available = medicine ? Number(medicine.available_quantity || 0) : 0;
+    const price = medicine ? Number(medicine.unit_price || 0) : 0;
+    const quantity = Number(document.getElementById('saleQuantity').value || 0);
+
+    document.getElementById('saleAvailable').value = medicine ? available : '';
+    document.getElementById('salePrice').value = medicine ? money(price) : '';
+    document.getElementById('saleTotal').textContent = money(price * quantity);
+
+    document.getElementById('saleQuantity').max = available || 1;
+}
+
+async function loadSales() {
+    try {
+        const data = await request('/sales/medicines');
+        sellableMedicines = data.items || [];
+
+        document.getElementById('saleMedicine').innerHTML =
+            '<option value="">Choose a medicine</option>' +
+            sellableMedicines.map(m => `
+                <option value="${escapeHTML(m.medicine_id)}">${escapeHTML(m.name)}</option>
+            `).join('');
+
+        document.getElementById('salesMedicineTable').innerHTML =
+            sellableMedicines.map(m => `
+                <tr>
+                    <td>${escapeHTML(m.name)}</td>
+                    <td>${money(m.unit_price)}</td>
+                    <td>${Number(m.available_quantity || 0)}</td>
+                </tr>`).join('') ||
+            '<tr><td colspan="3" class="empty">No medicines available for sale.</td></tr>';
+
+        updateSaleDetails();
+        await loadSalesReport();
+    } catch (error) {
+        document.getElementById('salesMedicineTable').innerHTML =
+            `<tr><td colspan="3" class="empty">${escapeHTML(error.message)}</td></tr>`;
+    }
+}
+
+document.getElementById('saleMedicine').addEventListener('change', updateSaleDetails);
+document.getElementById('saleQuantity').addEventListener('input', updateSaleDetails);
+
+document.getElementById('saleForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const medicineId = Number(document.getElementById('saleMedicine').value);
+    const quantity = Number(document.getElementById('saleQuantity').value);
+    const medicine = sellableMedicines.find(m => Number(m.medicine_id) === medicineId);
+
+    if (!medicineId || !medicine) {
+        showMessage('saleMessage', 'Choose a medicine first.', 'error');
+        return;
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+        showMessage('saleMessage', 'Enter a valid quantity.', 'error');
+        return;
+    }
+
+    if (quantity > Number(medicine.available_quantity)) {
+        showMessage('saleMessage', 'Not enough stock available.', 'error');
+        return;
+    }
+
+    try {
+        const result = await request('/sales', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                items: [{medicine_id: medicineId, quantity: quantity}]
+            })
+        });
+
+        showMessage(
+            'saleMessage',
+            `Sale completed! Invoice #${result.sale_id} — Total: ${money(result.total_amount)}`,
+            'success'
+        );
+
+        document.getElementById('saleQuantity').value = 1;
+
+        await loadSales();
+        await loadMedicines();
+        await runAgents();
+        updateSaleDetails();
+
+    } catch (error) {
+        showMessage('saleMessage', error.message, 'error');
+    }
+});
+
+async function loadSalesReport() {
+    const period = document.getElementById('reportPeriod').value;
+    try {
+        const data = await request(`/sales/report?period=${period}`);
+        document.getElementById('reportSales').textContent = data.sales_count ?? 0;
+        document.getElementById('reportUnits').textContent = data.units_sold ?? 0;
+        document.getElementById('reportRevenue').textContent = money(data.total_revenue);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+document.getElementById('reportPeriod').addEventListener('change', loadSalesReport);
+
+/* Purchase Orders: all records are loaded from the database, so they survive refresh. */
+let orderMedicines = [];
+let orderSuppliers = [];
+
+async function loadOrderFormOptions() {
+    try {
+        const [medicineData, supplierData] = await Promise.all([
+            request('/medicines?format=json'),
+            request('/suppliers?q=')
+        ]);
+        orderMedicines = Array.isArray(medicineData) ? medicineData : (medicineData.medicines || medicineData.items || []);
+        orderSuppliers = supplierData.suppliers || [];
+        const medicineSelect = document.getElementById('draftMedicine');
+        const supplierSelect = document.getElementById('draftSupplier');
+        medicineSelect.innerHTML = '<option value="">Choose a medicine</option>' + orderMedicines.map(m =>
+            `<option value="${escapeHTML(getMedicineId(m))}">${escapeHTML(getMedicineName(m))}</option>`
+        ).join('');
+        supplierSelect.innerHTML = '<option value="">No supplier selected</option>' + orderSuppliers.map(s =>
+            `<option value="${escapeHTML(s.supplier_id)}">${escapeHTML(s.name)}</option>`
+        ).join('');
+    } catch (error) {
+        document.getElementById('draftOrderMessage').textContent = 'Could not load medicine/supplier options: ' + error.message;
+    }
+}
+
+async function loadOrderSuggestions() {
+    const host = document.getElementById('ordersSuggestions');
+    if (!host) return;
+    host.innerHTML = '<div class="empty">Loading suggestions...</div>';
+    try {
+        const data = await request('/orders/suggestions');
+        const suggestions = data.suggestions || [];
+        if (!suggestions.length) {
+            host.innerHTML = '<div class="empty">No reorder suggestions right now. Stock levels are sufficient or open orders already cover the need.</div>';
+            return;
+        }
+        host.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Available</th><th>Minimum</th><th>Pending Orders</th><th>Suggested Qty</th><th>Supplier</th></tr></thead><tbody>${suggestions.map(item => `
+            <tr><td><strong>${escapeHTML(item.name)}</strong></td><td>${escapeHTML(item.available_quantity)}</td><td>${escapeHTML(item.stock_minimum)}</td><td>${escapeHTML(item.pending_quantity)}</td><td><strong>${escapeHTML(item.suggested_quantity)}</strong></td><td>${item.supplier_id ? escapeHTML(item.supplier_id) : 'Not assigned'}</td></tr>
+        `).join('')}</tbody></table></div>`;
+    } catch (error) {
+        host.innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+async function loadOrders() {
+    const host = document.getElementById('ordersList');
+    if (!host) return;
+    host.innerHTML = '<div class="empty">Loading saved orders...</div>';
+    try {
+        const data = await request('/orders/');
+        const orders = data.orders || [];
+        document.getElementById('ordersTotal').textContent = orders.length;
+        document.getElementById('ordersDraft').textContent = orders.filter(o => o.status === 'Draft').length;
+        document.getElementById('ordersApproved').textContent = orders.filter(o => o.status === 'Approved').length;
+        if (!orders.length) {
+            host.innerHTML = '<div class="empty">No purchase orders saved yet. Create a draft order above or use the Orders Agent suggestions.</div>';
+            return;
+        }
+        host.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Supplier</th><th>Items</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>${orders.map(order => {
+            const statusClass = order.status === 'Draft' ? 'warning' : (order.status === 'Approved' ? 'success' : '');
+            const actions = order.status === 'Draft'
+                ? `<button class="btn small" type="button" onclick="approveDraftOrder(${Number(order.order_id)})">Approve</button> <button class="btn danger small" type="button" onclick="cancelDraftOrder(${Number(order.order_id)})">Cancel</button>`
+                : (order.status === 'Approved' ? `<button class="btn danger small" type="button" onclick="cancelDraftOrder(${Number(order.order_id)})">Cancel</button>` : '—');
+            return `<tr><td><strong>#${escapeHTML(order.order_id)}</strong></td><td>${escapeHTML(order.supplier_name || 'No supplier')}</td><td>${escapeHTML(order.items_count)}</td><td><span class="pill ${statusClass}">${escapeHTML(order.status)}</span></td><td>${escapeHTML(order.created_at || '—')}</td><td>${actions} <button class="btn secondary small" type="button" onclick="viewOrderDetails(${Number(order.order_id)})">Details</button></td></tr>`;
+        }).join('')}</tbody></table></div><div id="orderDetails" style="padding:0 16px 16px"></div>`;
+    } catch (error) {
+        host.innerHTML = `<div class="empty">Could not load orders: ${escapeHTML(error.message)}</div>`;
+    }
+}
+
+async function viewOrderDetails(orderId) {
+    const host = document.getElementById('orderDetails');
+    if (!host) return;
+    host.innerHTML = '<div class="empty">Loading order details...</div>';
+    try {
+        const data = await request(`/orders/${orderId}`);
+        const order = data.order;
+        const items = data.items || [];
+        host.innerHTML = `<div style="margin-top:16px;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>Order #${escapeHTML(order.order_id)} · ${escapeHTML(order.supplier_name || 'No supplier')}</strong><span class="pill">${escapeHTML(order.status)}</span></div><p style="font-size:12px;color:var(--muted)">${escapeHTML(order.notes || 'No notes')}</p><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Quantity</th></tr></thead><tbody>${items.map(item => `<tr><td>${escapeHTML(item.name)}</td><td>${escapeHTML(item.quantity)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } catch (error) {
+        host.innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+async function createDraftOrdersFromSuggestions() {
+    if (!confirm('Create draft purchase orders from the current Orders Agent suggestions?')) return;
+    try {
+        const result = await request('/orders/from-suggestions', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({})});
+        alert(result.message || 'Draft orders created.');
+        await Promise.all([loadOrders(), loadOrderSuggestions(), loadOrderFormOptions()]);
+    } catch (error) {
+        alert('Could not create draft orders: ' + error.message);
+    }
+}
+
+async function approveDraftOrder(orderId) {
+    if (!confirm(`Approve purchase order #${orderId}?`)) return;
+    try {
+        const result = await request(`/orders/${orderId}/approve`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pharmacist_confirmed:true})});
+        alert(result.message || 'Order approved.');
+        await Promise.all([loadOrders(), loadOrderSuggestions()]);
+    } catch (error) {
+        alert('Could not approve order: ' + error.message);
+    }
+}
+
+async function cancelDraftOrder(orderId) {
+    if (!confirm(`Cancel purchase order #${orderId}?`)) return;
+    try {
+        const result = await request(`/orders/${orderId}/cancel`, {method:'POST'});
+        alert(result.message || 'Order cancelled.');
+        await Promise.all([loadOrders(), loadOrderSuggestions()]);
+    } catch (error) {
+        alert('Could not cancel order: ' + error.message);
+    }
+}
+
+document.getElementById('draftOrderForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const medicineId = Number(document.getElementById('draftMedicine').value);
+    const quantity = Number(document.getElementById('draftQuantity').value);
+    const supplierValue = document.getElementById('draftSupplier').value;
+    const message = document.getElementById('draftOrderMessage');
+    if (!medicineId || !Number.isInteger(quantity) || quantity < 1) {
+        message.textContent = 'Choose a medicine and enter a quantity greater than zero.';
+        message.className = 'message error';
+        return;
+    }
+    try {
+        const result = await request('/orders/', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({supplier_id:supplierValue ? Number(supplierValue) : null, items:[{medicine_id:medicineId, quantity}], notes:document.getElementById('draftNotes').value.trim()})
+        });
+        message.textContent = `Draft order #${result.order_id} saved successfully.`;
+        message.className = 'message success';
+        document.getElementById('draftOrderForm').reset();
+        document.getElementById('draftQuantity').value = 1;
+        await Promise.all([loadOrders(), loadOrderSuggestions()]);
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = 'message error';
+    }
+});
+
+/* Agent results */
+function findArrayByKeys(object, keys) {
+    if (!object || typeof object !== 'object') return [];
+
+    for (const key of keys) {
+        if (Array.isArray(object[key])) return object[key];
+    }
+
+    for (const value of Object.values(object)) {
+        if (value && typeof value === 'object') {
+            const found = findArrayByKeys(value, keys);
+            if (found.length) return found;
+        }
+    }
+    return [];
+}
+
+function renderGenericList(containerId, list, emptyText) {
+    const container = document.getElementById(containerId);
+
+    if (!list || !list.length) {
+        container.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="table-wrap">
+        <table>
+            <thead><tr><th>Details</th><th>Information</th></tr></thead>
+            <tbody>
+            ${list.map(item => {
+                const entries = typeof item === 'object' && item !== null
+                    ? Object.entries(item)
+                    : [['Result', item]];
+
+                return entries.map(([key, value]) => `
+                    <tr>
+                        <td>${escapeHTML(key.replaceAll('_', ' '))}</td>
+                        <td>${escapeHTML(typeof value === 'object' ? JSON.stringify(value) : value)}</td>
+                    </tr>`).join('');
+            }).join('')}
+            </tbody>
+        </table>
+        </div>`;
+}
+
+/* Alerts */
+function renderAlerts(alerts) {
+    const container = document.getElementById('alertsResults');
+
+    if (!alerts || !alerts.length) {
+        container.innerHTML = '<div class="empty">No alert records found.</div>';
+        document.getElementById('alertCount').textContent = '0';
+        return;
+    }
+
+    const openCount = alerts.filter(alert => alert.status === 'Open').length;
+    document.getElementById('alertCount').textContent = openCount;
+
+    container.innerHTML = `
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Alert ID</th>
+                        <th>Medicine</th>
+                        <th>Alert Type</th>
+                        <th>Level</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Closed At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${alerts.map(alert => `
+                        <tr>
+                            <td>${escapeHTML(alert.alert_id)}</td>
+                            <td><strong>${escapeHTML(alert.medicine_name || 'Unknown')}</strong></td>
+                            <td>${escapeHTML(alert.alert_type)}</td>
+                            <td>
+                                <span class="pill ${alert.level === 'Danger' ? 'danger' : 'warning'}">
+                                    ${escapeHTML(alert.level)}
+                                </span>
+                            </td>
+                            <td style="white-space:normal;min-width:220px">
+                                ${escapeHTML(alert.message)}
+                            </td>
+                            <td>
+                                <span class="pill ${alert.status === 'Open' ? 'warning' : ''}">
+                                    ${escapeHTML(alert.status)}
+                                </span>
+                            </td>
+                            <td>${escapeHTML(alert.created_at || '—')}</td>
+                            <td>${escapeHTML(alert.closed_at || '—')}</td>
+                            <td>
+                                ${alert.status === 'Open'
+                                    ? `<button class="btn danger" onclick="closeAlert(${Number(alert.alert_id)})">Close</button>`
+                                    : '<span style="color:var(--muted)">—</span>'}
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+async function loadAlerts() {
+    const container = document.getElementById('alertsResults');
+    container.innerHTML = '<div class="empty">Loading alerts...</div>';
+
+    try {
+        const data = await request('/api/alerts');
+
+        if (!data.success) {
+            throw new Error(data.message || 'Could not load alerts.');
+        }
+
+        renderAlerts(data.alerts || []);
+    } catch (error) {
+        container.innerHTML =
+            `<div class="empty">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+async function closeAlert(alertId) {
+    if (!confirm(`Are you sure you want to close alert #${alertId}?`)) {
+        return;
+    }
+
+    try {
+        const result = await request(`/api/alerts/${alertId}/close`, {
+            method: 'POST'
+        });
+
+        await loadAlerts();
+        await refreshAgentHealth();
+
+        alert(result.message || 'Alert closed successfully.');
+    } catch (error) {
+        alert(`Could not close alert: ${error.message}`);
+    }
+}
+
+async function runAgents() {
+    const resultBox = document.getElementById('agentResults');
+    resultBox.textContent = 'Running agents...';
+
+    try {
+        const data = await request('/api/agents/check');
+        lastAgentResult = data;
+
+        resultBox.textContent = JSON.stringify(data, null, 2);
+
+        const activity = data.activity || data.results?.activity || [];
+        const messages = data.messages || [];
+        const messageMarkup = messages.length ? `
+            <h3 style="margin:18px 0 8px">Agent-to-Agent Messages</h3>
+            ${messages.map(message => `
+                <div style="padding:12px 5px;border-bottom:1px solid var(--border)">
+                    <strong style="font-size:12px">${escapeHTML(message.sender)} → ${escapeHTML(message.recipient)}</strong>
+                    <div style="font-size:12px;margin-top:5px">${escapeHTML(message.event_type)} <span style="color:var(--muted)">· ${escapeHTML(message.status)}</span></div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px">${escapeHTML(JSON.stringify(message.payload || {}))}</div>
+                    <div style="font-size:10px;color:var(--muted);margin-top:3px">${escapeHTML(message.created_at || '')}</div>
+                </div>`).join('')}` : '';
+        document.getElementById('activityResults').innerHTML =
+            (activity.length ? activity.map(item => `
+                <div style="padding:13px 5px;border-bottom:1px solid var(--border)">
+                    <strong style="font-size:12px">${escapeHTML(item.agent || 'Agent')}</strong>
+                    <div style="font-size:12px;margin-top:5px">${escapeHTML(item.action || '')}</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px">${escapeHTML(item.message || '')}</div>
+                </div>`).join('') : '') + messageMarkup || '<div class="empty">No new activity was returned.</div>';
+
+        document.getElementById('dashboardActivity').innerHTML =
+            activity.length
+            ? activity.slice(0, 4).map(item =>
+                `<p style="font-size:11px;margin:10px 0">${escapeHTML(item.agent || 'Agent')}: ${escapeHTML(item.message || item.action || '')}</p>`
+              ).join('')
+            : 'Agents completed. No new activity returned.';
+
+        const expiry = Array.isArray(data.expiry) ? data.expiry : [];
+        renderGenericList('expiryResults', expiry, 'No expiry records were returned.');
+        await loadOrderSuggestions();
+        await loadOrders();
+
+        await loadAlerts();
+
+        document.getElementById('expiryCount').textContent = expiry.length;
+
+        await loadMedicines();
+
+    } catch (error) {
+        resultBox.textContent = 'Error: ' + error.message;
+    }
+}
+
+async function refreshAgentMessages() {
+    try {
+        const data = await request('/api/agents/messages');
+        const messages = data.messages || [];
+        const host = document.getElementById('activityResults');
+        if (!host) return;
+        host.innerHTML = messages.length ? `
+            <h3 style="margin:18px 0 8px">Live Agent-to-Agent Messages</h3>
+            ${messages.map(message => `
+                <div style="padding:12px 5px;border-bottom:1px solid var(--border)">
+                    <strong style="font-size:12px">${escapeHTML(message.sender)} → ${escapeHTML(message.recipient)}</strong>
+                    <div style="font-size:12px;margin-top:5px">${escapeHTML(message.event_type)}
+                    <span style="color:var(--muted)">· ${escapeHTML(message.status)}</span></div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px">${escapeHTML(JSON.stringify(message.payload || {}))}</div>
+                    <div style="font-size:10px;color:var(--muted);margin-top:3px">${escapeHTML(message.created_at || '')}</div>
+                    ${message.error ? `<div style="font-size:11px;color:#bd7777">${escapeHTML(message.error)}</div>` : ''}
+                </div>`).join('')}`
+            : '<div class="empty">No agent messages yet. The first system scan will create them.</div>';
+    } catch (error) {
+        console.error('Could not refresh agent messages:', error);
+    }
+}
+
+async function refreshAgentHealth() {
+    try {
+        const data = await request('/api/agents/health');
+        const totalNode = document.getElementById('totalMedicines');
+        const unitsNode = document.getElementById('totalStock');
+        const alertsNode = document.getElementById('alertCount');
+        const expiryNode = document.getElementById('expiryCount');
+        if (totalNode && typeof data.total_medicines === 'number') totalNode.textContent = data.total_medicines;
+        if (unitsNode && typeof data.available_units === 'number') unitsNode.textContent = data.available_units;
+        if (alertsNode && typeof data.open_alerts === 'number') alertsNode.textContent = data.open_alerts;
+        if (expiryNode && typeof data.expiry_warnings === 'number') expiryNode.textContent = data.expiry_warnings;
+
+        (data.agents || []).forEach(agent => {
+            const node = document.querySelector(`[data-agent-state="${agent.name}"]`);
+            if (!node) return;
+            const last = agent.last_activity ? new Date(agent.last_activity.replace(' ', 'T') + 'Z') : null;
+            const fresh = last && (Date.now() - last.getTime()) < 5 * 60 * 1000;
+            if (fresh) {
+                node.textContent = 'Active · recently handled an event';
+            } else if (agent.name === 'Sales Agent') {
+                node.textContent = 'Ready · waiting for a sale';
+            } else {
+                node.textContent = 'Ready · waiting for an event';
+            }
+            node.classList.toggle('is-active', Boolean(fresh));
+        });
+    } catch (error) {
+        console.error('Could not refresh agent health:', error);
+    }
+}
+
+/* Run one coordinated startup scan. Agents react automatically to business events after that. */
+async function initializeApp() {
+    await loadMedicines();
+    await loadSales();
+    await loadAlerts();
+    await loadOrderFormOptions();
+    await loadOrders();
+    await loadOrderSuggestions();
+    await refreshAgentMessages();
+    await refreshAgentHealth();
+}
+
+initializeApp();
+// Poll the message feed only; do not trigger another full agent scan every minute.
+setInterval(() => {
+    refreshAgentMessages();
+    refreshAgentHealth();
+}, 5000);
+</script>
+</body>
+</html>
